@@ -1,0 +1,24 @@
+{
+  "name": "Disaster",
+  "version": "0.0.1",
+  "description": "destruction catastrophe.",
+  "main": "index2.js",
+  "scripts": {
+    "start": "node index2.js"
+  },
+  "engines": { "node": "16.x" },
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "express": "^4.16.4",
+    "groq-sdk": "*",
+    "mustache": "^4.2.0",
+    "node-telegram-bot-api": "^0.51.0",
+    "openai": "^3.3.0",
+    "pug": "^3.0.2",
+    "redis": "^3.0.2",
+    "@upstash/redis": "*",
+    "socket.io": "*"
+  },
+  "license": "MIT",
+  "keywords": ["node", "glitch", "express", "socket.io"]
+}

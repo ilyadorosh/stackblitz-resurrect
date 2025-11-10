@@ -1,0 +1,158 @@
+doctype html
+html
+  head
+    title= title
+    script(src="https://cdn.socket.io/4.7.5/socket.io.min.js")
+    script(src="https://code.jquery.com/jquery-3.7.1.min.js")
+    script(src="./fun.js")
+    script.
+      const socket = io();
+      function navigate(direction) {
+        socket.emit('navigate', direction);
+      }
+      function expand() {
+        let paragraph = document.querySelector('#input').value;
+        socket.emit('requestmore', paragraph);
+      }
+      socket.on('word', (data) => {
+        const contentDiv = document.querySelector('.content');
+        const expansionDiv = document.createElement('span');
+        expansionDiv.className = 'token';
+        expansionDiv.innerHTML = `${data}`;
+        contentDiv.appendChild(expansionDiv);
+      });
+      
+      socket.on('update', (data) => {
+        const contentDiv = document.querySelector('.content');
+        contentDiv.innerHTML = ''; // Clear previous content
+
+        // Create and append new elements for environment and experience
+        const environmentDiv = document.createElement('div');
+        environmentDiv.className = 'environment';
+        environmentDiv.innerHTML = `<h2>Environment</h2><pre>${JSON.stringify(data.environment, null, 2)}</pre>`;
+        environmentDiv.style.backgroundColor = data.environment.sky.color;
+        contentDiv.appendChild(environmentDiv);
+
+        const experienceDiv = document.createElement('div');
+        experienceDiv.className = 'experience';
+        experienceDiv.innerHTML = `<h2>Experience</h2><p>${data.experience}</p>`;
+        experienceDiv.style.backgroundColor = data.environment.ground.color;
+        contentDiv.appendChild(experienceDiv);
+        
+        updateEnvironmentStyles(data)
+        console.log(data)
+      });
+      
+      function updateEnvironmentStyles(data) {
+        // Update the environment div's background and text color
+        
+        const environmentDiv = document.querySelector('.environment');
+        environmentDiv.style.backgroundColor = data.environment.sky.color;
+        environmentDiv.style.color = data.environment.ground.color;
+        
+
+        // Update the buttons with the respective colors and emojis
+        let buttons = document.querySelectorAll('button');
+        buttons.forEach(button => {
+          const direction = button.id;
+          console.log("boys: ", direction, data.environment)
+          if (data.environment[direction]) {
+            button.style.backgroundColor = data.environment[direction].color;
+            console.log(data.environment[direction].color)
+            button.style.color = getContrastYIQ(data.environment[direction].color);
+            button.textContent = `${data.environment[direction].emoji} ${direction.charAt(0).toUpperCase() + direction.slice(1)}`;
+          }
+        });
+      }
+
+      // Helper function to determine the best text color based on background color (black or white for better contrast)
+      function getContrastYIQ(hexcolor){
+        hexcolor = hexcolor.replace("#", "");
+        const r = parseInt(hexcolor.substr(0,2),16);
+        const g = parseInt(hexcolor.substr(2,2),16);
+        const b = parseInt(hexcolor.substr(4,2),16);
+        const yiq = ((r*299)+(g*587)+(b*114))/1000;
+        return (yiq >= 18) ? 'black' : 'white';
+      }
+      
+      function splitStringIntoSentences(string) {
+        return string.split(/[.!?]+/);
+      }
+      function spl(){
+        const text = document.body.innerText;
+        const sentences = splitStringIntoSentences(text);
+        const contentDiv = document.querySelector('.content');
+        const sentencesDiv = document.createElement('div');
+        sentencesDiv.className = 'split';
+        sentencesDiv.innerHTML = `<h2>Environment</h2><pre>${sentences}</pre>`;
+        contentDiv.appendChild(sentencesDiv);
+
+        console.log(sentences);
+      }
+      
+      word="hi"
+      const link = $(".token")//document.getElementsByClassName("token");
+      //link.addEventListener("click", () => {
+      link.on( "click", function() {
+        console.log( $( this ).text() );
+      });
+      //});
+      
+      function getSelectedText() {
+        if (window.getSelection) {
+            return window.getSelection();
+        }
+        else if (document.selection) {
+            return document.selection.createRange().text;
+        }
+        return '';
+      }
+      function getselected(){
+          now_selectedText = getSelectedText();
+          document.querySelector('#input').value+=" \n"+now_selectedText
+          const contentDiv = document.querySelector('.content');
+          const sentencesDiv = document.createElement('div');
+          sentencesDiv.className = 'split';
+          sentencesDiv.innerHTML = `<h2>Selected1: </h2><pre>${now_selectedText}</pre>`;
+          contentDiv.appendChild(sentencesDiv);
+      }
+
+      
+      $(document).ready(function() {
+          console.log("ready");
+          $('span').click(function() {
+            console.log("span click");
+            const radius = 10;
+            const clickedIndex = $(this).index();
+            const spans = $('span');
+
+            const startIndex = Math.max(0, clickedIndex - radius);
+            const endIndex = Math.min(spans.length - 1, clickedIndex + radius);
+
+            const surroundingWords = spans.slice(startIndex, endIndex + 1);
+            const contextText = surroundingWords.map(function() {
+              return $(this).text();
+            }).get().join(' ');
+
+            console.log(contextText);
+          });
+        });
+
+      
+
+  body
+    .environment
+    h1.ex Game World Navigation
+    textarea#input= snip
+    br
+    button#east(onclick="navigate('east')") East
+    button#west(onclick="navigate('west')") West
+    button(onclick="expand()") Expand
+    button(onclick="spl()") Split
+    button(onclick="getselected()") Add Selection
+    button(onclick="save_text_extra()") Save Selected Text into Extra
+    .content
+    each snip in texts
+      div.draggable
+        input.checkbox(type='checkbox')
+        p= snip
